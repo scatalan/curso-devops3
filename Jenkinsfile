@@ -100,20 +100,7 @@ pipeline {
                 }
             }
         }
-        stage("e.   Construcción de imagen docker multistage ( liviana) ") {
-            steps {
-                sh "docker build -t ${env.IMAGE_NAME} ."
-                script {
-                    if (!env.APP_SEMANTIC_VERSION?.trim()) {
-                        error("APP_SEMANTIC_VERSION no definida en el stage anterior")
-                    }
-                    // Aca llamamos a la funcion que definimos al principio , y ya esta funcion 
-                    // hace login en dockerhub y github con docker.withRegistry y sube ambas imagenes
-                    tagAndPush(env.IMAGE_NAME, env.DH_REPO, "https://index.docker.io/v1/", "credencial-docker")
-                    tagAndPush(env.IMAGE_NAME, env.GHCR_REPO, "https://ghcr.io", "credencial-github")
-                }
-            }
-        }
+
         stage("f.    Upload de imagen al registry de docker ") {
             steps {
                 
@@ -121,7 +108,7 @@ pipeline {
                     if (!env.APP_SEMANTIC_VERSION?.trim()) {
                         error("APP_SEMANTIC_VERSION no definida en el stage anterior")
                     }
-                    tagAndPush(env.IMAGE_NAME, env.DH_REPO, "https://index.docker.io/v1/", "dh-credencial")
+                    tagAndPush(env.IMAGE_NAME, env.DH_REPO, "https://index.docker.io/v1/", "credencial-docker")
                     
                 }
             }
@@ -133,7 +120,7 @@ pipeline {
                         error("APP_SEMANTIC_VERSION no definida en el stage anterior")
                     }
                     
-                    tagAndPush(env.IMAGE_NAME, env.GHCR_REPO, "https://ghcr.io", "gh-credencial")
+                    tagAndPush(env.IMAGE_NAME, env.GHCR_REPO, "https://ghcr.io", "credencial-github")
                 }
             }
         }
