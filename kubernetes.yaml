@@ -1,17 +1,37 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: curso-devops
+  name: scatalan
 ---
+# c. ConfigMap - variable de entorno USER_KEY
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: curso-devops-configmap
+  namespace: scatalan
+data:
+  USER_KEY: "ejemploUserKey"
+---
+# d. Secret - variable de entorno BD_PASSWORD
+apiVersion: v1
+kind: Secret
+metadata:
+  name: curso-devops-secret
+  namespace: scatalan
+type: Opaque
+stringData:
+  BD_PASSWORD: "AaBbCc1234"
+---
+# b. Deployment - 3 réplicas, imagen de GHCR con tag latest
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: curso-devops-deployment
-  namespace: curso-devops
+  namespace: scatalan
   labels:
     app: curso-devops
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: curso-devops
@@ -22,9 +42,20 @@ spec:
     spec:
       containers:
         - name: contenedor-curso-devops
-          image: scatalan/curso-devops3:latest
+          image: ghcr.io/scatalan/curso-devops3:latest
           ports:
             - containerPort: 3000
+          env:
+            - name: USER_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: curso-devops-configmap
+                  key: USER_KEY
+            - name: BD_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: curso-devops-secret
+                  key: BD_PASSWORD
           resources:
             requests:
               cpu: "100m"
@@ -33,11 +64,12 @@ spec:
               cpu: "500m"
               memory: "256Mi"
 ---
+# b. Service de la aplicación
 apiVersion: v1
 kind: Service
 metadata:
   name: curso-devops-service
-  namespace: curso-devops
+  namespace: scatalan
 spec:
   type: LoadBalancer
   selector:

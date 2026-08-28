@@ -24,7 +24,7 @@ pipeline {
         IMAGE_NAME = "curso-devops-lab3"
         DH_REPO    = "scatalan/curso-devops3"
         GHCR_REPO  = "ghcr.io/scatalan/curso-devops3"
-        K8S_NAMESPACE  = "curso-devops"
+        K8S_NAMESPACE  = "scatalan"
         K8S_DEPLOYMENT = "curso-devops-deployment"
         K8S_CONTAINER  = "contenedor-curso-devops"
     }
@@ -124,26 +124,28 @@ pipeline {
                 }
             }
         }
-        stage("h. Actualización de imagen de kubernetes local"){
-            agent {
-                docker {
-                    image 'alpine/k8s:1.34.6'
-                    reuseNode true
-                }
-            }
-            steps{
-                script {
-                    if (!env.APP_SEMANTIC_VERSION?.trim()) {
-                        error("APP_SEMANTIC_VERSION no definida para el despliegue")
-                    }
-                }
-                withKubeConfig([credentialsId: 'credencial-k8']) {
-                    sh """
-                        kubectl -n ${env.K8S_NAMESPACE} set image deployment/${env.K8S_DEPLOYMENT} ${env.K8S_CONTAINER}=${env.DH_REPO}:${env.APP_SEMANTIC_VERSION}
-                        kubectl -n ${env.K8S_NAMESPACE} rollout status deployment/${env.K8S_DEPLOYMENT}
-                    """
-                }
-            }
-        }
+		stage("h. Actualización de imagen de kubernetes local"){
+			agent {
+				docker {
+					image 'alpine/k8s:1.34.6'
+					reuseNode true
+				}
+			}
+			steps{
+				script {
+					if (!env.APP_SEMANTIC_VERSION?.trim()) {
+						error("APP_SEMANTIC_VERSION no definida para el despliegue")
+					}
+				}
+				withKubeConfig([credentialsId: 'credencial-k8']) {
+					sh """
+						kubectl apply -f kubernetes.yaml
+						kubectl -n ${env.K8S_NAMESPACE} set image deployment/${env.K8S_DEPLOYMENT} ${env.K8S_CONTAINER}=${env.GHCR_REPO}:latest
+						kubectl -n ${env.K8S_NAMESPACE} rollout status deployment/${env.K8S_DEPLOYMENT}
+						kubectl -n ${env.K8S_NAMESPACE} get pods
+					"""
+				}
+			}
+		}
     }
 }
