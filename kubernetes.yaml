@@ -1,18 +1,25 @@
+# -----------------------------------------------------------------------------
+# a. Namespace
+# -----------------------------------------------------------------------------
 apiVersion: v1
 kind: Namespace
 metadata:
   name: scatalan
 ---
+# -----------------------------------------------------------------------------
 # c. ConfigMap - variable de entorno USER_KEY
+# -----------------------------------------------------------------------------
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: curso-devops-configmap
   namespace: scatalan
 data:
-  USER_KEY: "ejemploUserKey"
+  USER_KEY: "valor-user-key-demo"
 ---
+# -----------------------------------------------------------------------------
 # d. Secret - variable de entorno BD_PASSWORD
+# -----------------------------------------------------------------------------
 apiVersion: v1
 kind: Secret
 metadata:
@@ -20,9 +27,11 @@ metadata:
   namespace: scatalan
 type: Opaque
 stringData:
-  BD_PASSWORD: "AaBbCc1234"
+  BD_PASSWORD: "password-super-secreto"
 ---
+# -----------------------------------------------------------------------------
 # b. Deployment - 3 réplicas, imagen de GHCR con tag latest
+# -----------------------------------------------------------------------------
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -40,6 +49,8 @@ spec:
       labels:
         app: curso-devops
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: contenedor-curso-devops
           image: ghcr.io/scatalan/curso-devops3:latest
@@ -64,7 +75,9 @@ spec:
               cpu: "500m"
               memory: "256Mi"
 ---
+# -----------------------------------------------------------------------------
 # b. Service de la aplicación
+# -----------------------------------------------------------------------------
 apiVersion: v1
 kind: Service
 metadata:
